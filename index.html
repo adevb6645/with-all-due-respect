@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>With All Due Respect</title>
+<style>
+  :root {
+    --paper: #F2EFE9;
+    --ink: #1C1B19;
+    --ink-soft: #5b5852;
+    --rule: #c9c5b8;
+    --kraft: #C9A876;
+    --kraft-dark: #8a7550;
+    --rage: #C8362E;
+    --bg-secondary: #e9e5dc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 20px 60px;
+  }
+  .memo-label {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .title {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 1px;
+    text-align: center;
+    margin: 4px 0 24px;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  textarea { font-family: "Courier New", Courier, monospace; resize: none; }
+  button {
+    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { opacity: 0.85; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--ink); color: var(--paper); }
+  .card-box {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row.between { justify-content: space-between; }
+  .small { font-size: 12px; color: var(--ink-soft); }
+  .mono { font-family: "Courier New", Courier, monospace; }
+  .prompt-card {
+    position: relative;
+    width: 100%;
+    min-height: 90px;
+    background: var(--paper);
+    border: 1px solid var(--kraft);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin: 0 auto 18px;
+  }
+  .prompt-card .label {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--kraft-dark);
+    margin-bottom: 6px;
+  }
+  .prompt-card .text {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .stamp {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: 1.5px solid var(--rage);
+    color: var(--rage);
+    padding: 1px 5px;
+    border-radius: 2px;
+    transform: rotate(-6deg);
+    opacity: 0.85;
+  }
+  .hand-btn, .judge-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    line-height: 1.4;
+    white-space: normal;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #d8e6f0; color: #2c5d77;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .score-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .center { text-align: center; }
+  .err { color: var(--rage); font-size: 12px; text-align: center; margin-top: 10px; min-height: 16px; }
+  .roomcode {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 4px;
+    text-align: center;
+  }
+  hr { border: none; border-top: 0.5px solid var(--rule); margin: 18px 0; }
+  .hidden { display: none !important; }
+  .mb8 { margin-bottom: 8px; }
+  .mb12 { margin-bottom: 12px; }
+  .mb16 { margin-bottom: 16px; }
+  .mt12 { margin-top: 12px; }
+  .mt16 { margin-top: 16px; }
+  .mt24 { margin-top: 24px; }
+  .w100 { width: 100%; }
+  .flexgap { display: flex; gap: 8px; }
+  .flex1 { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="memo-label">Interoffice memo</div>
+  <div class="title" id="main-title">PICK YOUR GAME</div>
+
+  <!-- GAME PICKER SCREEN -->
+  <div id="screen-picker">
+    <button class="w100 primary mb12" id="pick-hr" style="padding:18px; text-align:left;">
+      <div style="font-weight:700; font-size:15px; color: var(--paper);">With All Due Respect</div>
+      <div style="font-size:12px; color: var(--paper); opacity:0.8; margin-top:4px;">Office life, decoded.</div>
+    </button>
+    <button class="w100 primary" id="pick-travel" style="padding:18px; text-align:left;">
+      <div style="font-weight:700; font-size:15px; color: var(--paper);">Per My Last Vacation</div>
+      <div style="font-size:12px; color: var(--paper); opacity:0.8; margin-top:4px;">The trip, unfiltered.</div>
+    </button>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="hidden">
+    <div class="center mb16"><button id="back-to-picker" style="font-size:12px; padding:6px 12px;">&larr; Choose a different game</button></div>
+    <input type="text" id="name-input" placeholder="Your name" maxlength="20" class="mb16" />
+
+    <div class="card-box mb16">
+      <div class="row between mb8">
+        <span style="font-weight:600; font-size:14px;">Start a new room</span>
+      </div>
+      <div class="row between mb8">
+        <label class="small">First to</label>
+        <span id="points-label" class="mono small" style="font-weight:700;">3 points</span>
+      </div>
+      <input type="range" id="points-to-win" min="3" max="7" step="1" value="3" class="w100 mb12" />
+      <div class="flexgap mb12">
+        <button id="mode-pick-btn" class="flex1 primary" data-mode="pick" style="font-size:12px; padding:6px 8px;">Pick-a-card</button>
+        <button id="mode-write-btn" class="flex1" data-mode="write" style="font-size:12px; padding:6px 8px;">Write-your-own</button>
+      </div>
+      <button id="create-room" class="w100 primary" style="font-weight:600;">Create room</button>
+    </div>
+
+    <div class="center small mb16">or</div>
+
+    <div class="flexgap">
+      <input type="text" id="join-code" placeholder="Room code" maxlength="4" class="flex1 mono" style="text-transform:uppercase; letter-spacing:2px;" />
+      <button id="join-room">Join</button>
+    </div>
+    <div id="home-error" class="err"></div>
+  </div>
+
+  <!-- LOBBY SCREEN -->
+  <div id="screen-lobby" class="hidden">
+    <div class="memo-label mt12">Room code</div>
+    <div class="roomcode mb8" id="lobby-code"></div>
+    <div class="center small mb16">Share this code so everyone can join</div>
+
+    <div class="card-box mb16" id="lobby-players"></div>
+
+    <div class="row between small mb16">
+      <span id="lobby-points"></span>
+      <span id="lobby-mode"></span>
+    </div>
+
+    <button id="start-game" class="w100 primary" style="font-weight:600;">Start game</button>
+    <div id="lobby-wait" class="center small hidden">Waiting for host to start the game&hellip;</div>
+    <div id="lobby-need" class="center small hidden mt12">Need at least 3 players to start</div>
+
+    <div class="center mt24"><button id="leave-lobby" style="font-size:12px; padding:6px 12px;">Leave room</button></div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="screen-game" class="hidden">
+    <div class="memo-label mb16" id="game-round-label"></div>
+
+    <div class="prompt-card">
+      <div class="label">PROMPT CARD</div>
+      <div class="text" id="game-prompt-text"></div>
+      <div class="stamp" id="game-category-stamp"></div>
+    </div>
+
+    <div id="game-body"></div>
+
+    <hr />
+    <div class="small" style="letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;">Scoreboard</div>
+    <div id="game-scoreboard"></div>
+
+    <div class="center mt24"><button id="leave-game" style="font-size:12px; padding:6px 12px;">Leave room</button></div>
+  </div>
+
+  <!-- NOT FOUND -->
+  <div id="screen-notfound" class="hidden center">
+    <p class="small">Room not found. It may have expired.</p>
+    <button id="back-home-btn">Back</button>
+  </div>
+
+</div>
+
+<!-- Firebase SDKs (compat build, no bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* ============================================================
+   FIREBASE CONFIG — replace this with the config object from
+   your Firebase console (Project settings > Your apps > Web app)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDjN6THi7nv6Z27FocC6lHfRniIW6GaxKM",
+  authDomain: "per-my-last-everything.firebaseapp.com",
+  databaseURL: "https://per-my-last-everything-default-rtdb.firebaseio.com",
+  projectId: "per-my-last-everything",
+  storageBucket: "per-my-last-everything.firebasestorage.app",
+  messagingSenderId: "670546693262",
+  appId: "1:670546693262:web:61730ada94975454b0cddf"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ============================================================
+   GAME CONTENT
+   ============================================================ */
+const GAME_CONTENT = {
+  hr: {
+    label: 'With All Due Respect',
+    tagline: 'Office life, decoded.',
+    prompts: {
+  performanceReview: ["He talks over everyone in meetings and never lets anyone finish a sentence.", "She has missed every deadline this quarter and blames the tools every time.", "He has not turned on his camera in a meeting in four months.", "She argues with every piece of feedback instead of applying any of it.", "He takes credit for ideas that were not his in front of leadership.", "She has not learned anything new since she started, on purpose.", "He disappears for two hours every afternoon with no explanation.", "She is rude to the new hires and acts like training them is beneath her.", "He still cannot use the basic software everyone else figured out in week one.", "She volunteers for nothing and resents being asked to do anything extra.", "He has reported the same root cause for three outages in a row.", "She talks about quitting in every single one-on-one but never does."],
+  ptoRequest: ["\"Taking next Friday for a family thing.\"", "\"Need Monday off, feeling a little burnt out.\"", "\"Out next week, finally taking that trip.\"", "\"Requesting Thursday and Friday, no specific reason.\"", "\"Taking a mental health day tomorrow.\"", "\"Out for two weeks, unplugging completely.\"", "\"Need the afternoon off for a doctor's appointment.\"", "\"Taking next month off before starting the new role.\"", "\"Out Wednesday, long story.\"", "\"Requesting the day after the all-hands off.\"", "\"Taking Friday off, just need a long weekend.\"", "\"Out next week, my cousin is visiting.\""],
+  exitInterview: ["\"I found a job that pays forty percent more for the same work.\"", "\"My manager has not approved a single idea I've had in two years.\"", "\"I am exhausted and this place had no intention of fixing that.\"", "\"Nobody here has been promoted in three years regardless of performance.\"", "\"I was hired for one role and quietly given three more with no raise.\"", "\"The return to office mandate made the decision easy.\"", "\"I watched someone less qualified get promoted over me twice.\"", "\"I have not respected leadership here since the layoffs last year.\"", "\"I am leaving because my manager takes credit for my work.\"", "\"Nothing here has felt stable enough to plan a future around.\"", "\"I was told 'next cycle' for a raise so many times I stopped asking.\"", "\"Honestly, the commute alone was reason enough.\""],
+  policyUpdate: ["We are cutting the 401k match because the budget got tight.", "We are ending remote work because a few people abused it.", "We are capping PTO carryover to reduce what we owe people who leave.", "We are removing the free snacks because someone in finance noticed the cost.", "We are requiring camera-on in meetings because attendance is being faked.", "We are changing health insurance providers to save money, not for better coverage.", "We are instituting mandatory badge-ins because people are not actually in office on hybrid days.", "We are cutting the wellness stipend because almost no one was using it anyway.", "We are reducing the bonus pool because the company missed its targets.", "We are requiring manager approval for any software purchase under fifty dollars.", "We are ending casual Fridays because someone complained to legal about what \"casual\" meant.", "We are changing the holiday schedule to save money on a paid day off."],
+  slackDecoder: ["\"Just circling back on this!\"", "\"Quick question, got a sec?\"", "\"Per my last message...\"", "\"Not to be a broken record, but...\"", "\"Sorry to double post, just bumping this!\"", "\"No worries if not, but any update on this?\"", "\"Just so we're aligned...\"", "\"Hopping on a quick call instead of typing this all out.\"", "\"Totally understand if you're busy, just following up.\"", "\"Let's take this offline.\"", "\"Sent you something in your DMs!\"", "\"Just thinking out loud here, but...\""],
+  jobPosting: ["\"Fast-paced environment.\"", "\"Wears many hats.\"", "\"Looking for a self-starter.\"", "\"Competitive salary.\"", "\"Flexible work hours.\"", "\"Must be comfortable with ambiguity.\"", "\"Strong sense of ownership.\"", "\"Unlimited PTO.\"", "\"Like a family here.\"", "\"Scrappy startup mentality.\"", "\"Other duties as assigned.\"", "\"Rockstar/ninja/guru wanted.\""],
+  onboarding: ["The laptop ordered for the new hire has not shipped yet and will not arrive on day one.", "Nobody has actually updated the training docs in two years.", "The role was open for six months because three other people quit it first.", "IT access will not actually be set up until day three at the earliest.", "The manager who was supposed to do orientation is out that week.", "The org chart the new hire was shown is already outdated.", "Half the tools mentioned in the offer letter were sunset last quarter.", "The team they are joining lost two people last month and has not backfilled them.", "The \"buddy\" assigned to them has never actually onboarded anyone before.", "The benefits enrollment deadline is actually three days shorter than what was advertised.", "Payroll setup is not finished, so the first paycheck might be late.", "Their actual manager has not been told they are starting yet."]
+},
+    responses: {
+  performanceReview: ["A growth opportunity disguised as a write-up", "Exceeds expectations for attendance, not much else", "A pattern we are \"monitoring\"", "Strong potential, currently unrealized", "Room to grow in basically every category", "A coachable moment that has been coached four times already", "Demonstrates initiative when it benefits him personally", "Consistently meets the bare minimum with confidence", "A high performer in his own assessment of himself", "Needs support around accountability", "Brings energy to the team, not always the right kind", "Struggles with feedback, gives plenty of it though", "A solid contributor when supervised closely", "Has not yet found his lane", "Working through some communication style differences", "An area of opportunity we have flagged before", "Technically meets deadlines, technically", "A self-starter who starts and rarely finishes", "Shows promise that has not yet translated to results", "A culture add, a performance question mark", "Receptive to feedback in the moment, less so after", "Consistently inconsistent", "A strong communicator of his own opinions", "Needs to close the gap between effort and output", "An emerging leader, emerging slowly", "Has the skills, finding the motivation", "A net positive presence with negative deliverables", "Working on translating talk into action", "Shows up, technically a form of commitment", "A work in progress that has been in progress for a while", "Brings a unique perspective nobody asked for", "Has not missed a meeting, has also not contributed to one", "An honest self-assessor, somewhat generous", "Performs well under observation specifically", "A pattern of last-minute heroics covering earlier delays", "Strong technical skills, softer everything else", "Has improved, relative to a very low bar", "A trust issue dressed up as a communication issue", "Meets the letter of the job description, not the spirit", "An asset to the team's vocabulary, not its output", "Consistently surprised by deadlines that have not changed", "A team player when the team is watching", "Has opinions about process, fewer about outcomes", "Shows flashes of the role he was hired for", "A pattern that predates this review cycle", "Technically a yes, spiritually a no", "An ongoing conversation we keep having", "Capable, when capable is convenient", "A reliable source of plausible explanations", "Still finding his footing, eighteen months in"],
+  ptoRequest: ["I am one more Slack notification from disappearing", "My therapist suggested this, strongly", "I have not used a sick day honestly in years", "There is no family thing, I just need to not be here", "I booked this before I knew about the deadline", "I am interviewing somewhere else, do not ask", "I need silence and a closed laptop for 48 hours", "My calendar lied to me about how busy I'd be", "I will be checking Slack anyway, do not tell anyone", "This is a mental health day with a cover story", "I scheduled this around the thing I do not want to attend", "I have not seen my own bed before 11pm in two weeks", "I am taking this before someone else takes it first", "The real reason involves a court date", "I need a day to recover from the last sprint, emotionally", "This is preemptive, before I say something I regret", "I am taking this the moment it was approved, no explanation needed", "There is a wedding I do not want to attend either", "I am using this to avoid a meeting that should be an email", "This is the bare minimum recovery time I am allowing myself", "I need to handle something I am not ready to discuss", "My out of office message will undersell how needed this is", "This was booked the second the project finally shipped", "I am taking this before my PTO resets and I lose it", "There is a home repair emergency, mostly true", "I need distance from one specific coworker, no comment", "This is in protest, quietly", "I am pacing myself before I burn out completely", "I will be unreachable and that is the entire point", "This is recovery time from the last reorg announcement", "I need a day that has nothing to do with anyone here", "The real plan is to sleep until noon, repeatedly", "I am taking this the week everyone said not to", "There is a doctor's appointment I have been avoiding scheduling", "I need to use this before my manager changes the policy again", "This is a buffer day in case the actual plans fall through", "I am taking this so I do not have to answer for last week", "The honest reason is none of anyone's business", "I need a day where my phone is in another room", "This is the minimum required to not lose it in the group chat", "I scheduled this around a layoff rumor, just in case", "There is a flight booked I have not mentioned to anyone", "I am taking this before the next round of feedback lands", "This is a day to not be looked at by anyone", "I need a day off from being needed", "The real reason is I am tired in a way PTO cannot fully fix", "I am taking this the same week as the all-hands, on purpose", "There is a personal matter I will not be elaborating on", "I need to disappear before I say something true in a meeting", "This is just a normal day off, nothing to read into it, probably"],
+  exitInterview: ["A title bump and a pay cut disguised as a lateral move", "Being promised \"next cycle\" one cycle too many", "A manager who took the idea and left out the credit", "Watching someone else get the role I trained for", "A culture that talked about balance and modeled none of it", "The fourth reorg in two years with no real change underneath", "Being the only one who never got the raise that was discussed", "A leadership team that learned my name after I gave notice", "Doing three people's jobs for one person's salary", "The return to office mandate that broke the deal", "A \"family\" that let me go without a conversation", "Being told to be patient one too many times", "A counteroffer that arrived a week too late", "The realization that loyalty here was never going to be returned", "A manager who managed up better than they managed anyone else", "Watching the budget for snacks shrink before the layoffs were announced", "Being passed over twice for the same promotion", "A commute that quietly became the real deciding factor", "The performance review that did not match a single conversation we'd had", "A company that valued speed over the people doing the work", "Finding out my replacement was hired before I gave notice", "The slow realization that nothing here was ever going to change", "A bonus structure that moved the goalposts every quarter", "Being thanked for my flexibility right before being asked for more of it", "A leadership change that erased two years of progress overnight", "The offer that paid what I was worth somewhere else", "Watching my manager take a vacation during the deadline they set", "Being the last to know about decisions that affected me most", "A \"growth opportunity\" that was actually someone else's job", "The moment HR became the messenger instead of the advocate", "A company culture survey that changed nothing it measured", "Realizing the open door policy was a closed door with extra steps", "Being told my concerns were heard, repeatedly, with no follow up", "A title change with zero change in scope, responsibility, or pay", "The new manager who undid everything the last one built", "Finding stability somewhere that did not require a quarterly miracle", "A mentorship program that mentored no one, including me", "Watching the team shrink while the workload stayed the same", "The realization that \"wear many hats\" meant \"do everyone's job\"", "A severance conversation that should have been a stay conversation", "Being asked to do more with less, indefinitely", "The slow erosion of trust after one too many broken promises", "A company that rewarded whoever spoke up loudest, not best", "Finally being honest in an exit interview no one will read", "The gap between what was promised in the offer and what actually happened", "A manager who never once said thank you, only what's next", "Burning out quietly until quietly was no longer an option", "The realization I trained my own replacement without knowing it", "A raise that was technically a cost of living adjustment", "Leaving before the next round of changes I would not survive"],
+  policyUpdate: ["A cost-saving measure dressed up as a wellness initiative", "Something legal asked for, framed as something employees wanted", "A benefit quietly removed under the cover of a \"simplification\"", "A budget decision wearing a culture decision's clothes", "The fine print nobody reads, now enforced", "A policy that solves a problem most people did not have", "Something that sounds generous until you read the asterisk", "A reaction to one person's behavior, applied to everyone", "The kind of change that gets announced on a Friday", "A rollback with a rebrand", "Something framed as flexibility that removes flexibility", "A new rule that exists because someone exploited the old one", "The compliance team's fingerprints all over a \"people first\" memo", "A change that saves the company money and calls it support", "Something that used to be a perk, now a stipend with conditions", "The kind of policy that needed a town hall nobody wanted to attend", "A decision made in a budget meeting, announced in a values meeting", "Something explained with a chart that raises more questions than it answers", "A policy that exists because one executive had a bad experience once", "The natural result of someone finally reading the insurance bill", "Something quietly walked back after enough people complained", "A new approval process that adds a week to everything", "The kind of memo that uses the word \"exciting\" incorrectly", "A benefit redesigned to look bigger while paying out less", "Something framed as trust-building that removes a trust-based perk", "A policy written by committee and understood by no one", "The direct result of one bad headline somebody wanted to avoid", "Something announced right before a board meeting, suspiciously", "A new rule for the ninety percent because of the ten percent", "The kind of change that gets a survey nobody's feedback will change", "Something that reads like an apology but functions like a cutback", "A policy that exists to protect the company, framed as protecting employees", "The fine line between a guideline and a new way to say no", "Something that used to require a conversation, now requires a form", "A benefit nobody asked to lose, explained as an upgrade", "The inevitable result of finance finally finding the budget line", "A policy that took six lawyers and zero employees to write", "Something framed as standardizing, actually just cutting", "A new requirement that exists because someone almost got sued", "The kind of update that needs its own FAQ document", "A perk reframed as a privilege that can be revoked", "Something that started as a pilot and quietly became permanent", "A decision finance made in March, announced to employees in June", "The kind of policy that gets workshopped until it says nothing", "Something explained as employee-driven feedback nobody remembers giving", "A new limit dressed up as a new structure", "The kind of change that comes with a \"we hear you\" nobody asked for", "Something rolled out quietly on a holiday week, on purpose", "A policy that protects the org chart more than the people on it", "The fine print finally catching up to what was already true"],
+  slackDecoder: ["You ignored my last three messages", "I am annoyed but typing like I am not", "This needs to happen in the next ten minutes", "I already decided, this is a courtesy heads up", "I am about to escalate this to your manager", "I have already started complaining about this in another channel", "This is the fourth time I am asking", "I do not actually have a quick question", "I want this in writing so there is a record", "I am being polite because there are other people in this channel", "This is your problem now, not mine", "I need this done before I leave for the day", "I am stalling because I do not have an answer either", "This message took longer to write than it should have", "I already know the answer, I am asking to be polite", "I am about to bring this up in the meeting whether you respond or not", "This is me trying to avoid a confrontational tone", "I have read receipts on, I know you saw this", "I am giving you one more chance before I go around you", "This emoji is doing a lot of emotional labor right now", "I need an answer, the question mark is just decoration", "I am about to forward this entire thread to someone else", "This is the diplomatic version of what I actually want to say", "I have already drafted the angrier version of this message", "I am pretending this is casual, it is not casual", "This thread has officially become a paper trail", "I am cc'ing someone on the next message if this goes unanswered", "The exclamation point is covering for how annoyed I actually am", "I need you to read between these very thin lines", "This is me being nice on the record", "I already told my manager I was following up on this", "I am hoping the tone reads lighter than I currently feel", "This message has been sitting in my drafts for an hour", "I am asking nicely exactly once before I stop asking nicely", "I would have called if I trusted you to pick up", "This is the Slack equivalent of a sigh", "I need this resolved before someone above us notices", "I am giving you the benefit of the doubt, barely", "This message is shorter than my actual feelings about this", "I am about to mute this channel out of self preservation", "This is me choosing my words very carefully", "I already know you are not going to like this", "The thumbs up emoji does not mean what you think it means", "I am buying time until I actually know what to say", "This is a warning shot disguised as a friendly nudge", "I have rewritten this message three times to sound less annoyed", "I am hoping you respond before I have to follow up again", "This is me being the bigger person, briefly", "I need this off my plate before end of day, no exceptions", "The period at the end of this sentence is doing a lot of work"],
+  jobPosting: ["The last three people in this role quit within a year", "You will be doing the job of the person who just left, unpaid", "Nobody has actually defined what this role does", "The salary range exists to be technically compliant, not accurate", "This role reports to someone who will not be here in six months", "The team is smaller than the org chart suggests", "This job was open for six months because nobody wants it", "Benefits kick in eventually, eventually being the operative word", "The tools mentioned in this posting were deprecated last year", "This role absorbed two other roles after layoffs", "Remote means remote until leadership changes their mind", "The growth opportunities are theoretical", "This posting was written by someone who has never done the job", "The team you are joining is currently being restructured", "Unlimited PTO means nobody actually takes any", "This role exists because someone burned out doing it alone", "The interview process is longer than the actual onboarding", "This is two jobs wearing one job title", "The \"fast-paced\" warning is doing a lot of quiet work", "Nobody currently on the team can explain what this role reports into", "The stock options are worth approximately the paper they're printed on", "This posting has been live for so long it has its own seniority", "The mentorship promised in this posting does not currently exist", "This role was created to justify a budget line, not a need", "The \"competitive salary\" is competitive with a decade ago", "This job posting and the actual job description have never met", "The flexible hours are flexible in one direction only", "This role is a placeholder until they figure out what they actually need", "Someone is hoping this hire fixes a problem they will not name", "The \"small but mighty team\" is small because nobody stays", "This posting recycled language from three job boards ago", "The signing bonus has a clawback clause nobody mentions until later", "This role reports to a manager who has had four direct reports quit", "The \"exciting growth phase\" is code for understaffed", "This job exists because automation has not caught up yet", "The training program referenced in this posting was cut last quarter", "Someone above this role does not actually understand what it does", "This posting has the word \"rockstar\" because nobody proofread it", "The team culture described here has not been true since the acquisition", "This role is being hired for twice because the first hire didn't last", "The \"competitive benefits\" line has not been updated in years", "This job was posted before anyone agreed on the actual requirements", "The hybrid schedule mentioned is currently under review, quietly", "This role absorbed responsibilities from a department that no longer exists", "The growth trajectory promised assumes the company is still around", "This posting describes the job leadership wishes existed", "The \"supportive management style\" line was written by HR, not the manager", "This role is being hired remotely because nobody local wants the commute", "The actual day to day looks nothing like the bullet points", "This posting is a wish list, not a job description"],
+  onboarding: ["The laptop is somewhere between the warehouse and reality", "Your buddy has never actually onboarded anyone before, you are the trial run", "The org chart you were shown is already three reorgs out of date", "Your manager has not been told you are starting yet", "IT access exists in theory, not in your actual inbox", "The training docs were last updated by someone who no longer works here", "Your first paycheck may arrive on a slightly creative timeline", "The team you are joining lost two people last month, unmentioned", "Half the tools in your offer letter were sunset before you signed it", "Your welcome swag is somewhere in a shipping delay", "The role you applied for has quietly shifted since the interview", "Your onboarding buddy is also new and equally lost", "The benefits deadline is shorter than what was advertised", "Nobody has actually scheduled your first one on one yet", "The systems access form was submitted to the wrong department", "Your start date and your actual desk assignment have not met yet", "The welcome lunch is happening, eventually, with whoever remembers", "Your manager is out the week you start, no backup plan in place", "The slide deck about company culture has not been updated since the acquisition", "Your title in the system does not match your title in the offer letter", "The \"30/60/90 day plan\" template is being written as you read this", "Half your new team has not been told you are starting", "The login credentials sent to you do not currently work", "Your seat at the desk belongs to someone who has not moved out yet", "The onboarding checklist references a tool the company no longer uses", "Your first week meetings are all placeholder titles, nobody knows the agenda", "The mentor program you were told about exists mostly in concept", "Your equipment request is in a queue with no visible end", "The welcome email was sent to the wrong address, twice", "Your actual job description arrived after you accepted the offer", "The team handbook you were given is for a team that no longer exists", "Your access badge works for the building but not the floor", "The person who hired you has already moved to a different team", "Your onboarding survey feedback goes into a folder nobody opens", "The \"quick intro call\" with leadership has been rescheduled three times", "Your direct deposit form got lost somewhere between two systems", "The welcome gift basket was budgeted for, not actually ordered", "Your first project assignment changed twice before you even started", "The team Slack channel you were added to is the wrong one", "Your manager's calendar has no availability until your third week", "The \"buddy lunch\" budget was quietly removed last quarter", "Your new hire paperwork references a policy that changed last month", "The orientation video was recorded for an office that has since moved", "Your actual reporting line is different from what recruiting told you", "The benefits enrollment portal link in your welcome email is broken", "Your first week schedule has more gaps than meetings", "The \"culture deck\" you were sent has typos from two reorgs ago", "Your new badge photo got lost somewhere in the system", "The role's actual scope was finalized after your offer, not before", "Your onboarding experience is being figured out in real time, same as you"]
+},
+    categoryLabels: {
+  "performanceReview": "PERFORMANCE REVIEW",
+  "ptoRequest": "PTO REQUEST",
+  "exitInterview": "EXIT INTERVIEW",
+  "policyUpdate": "POLICY UPDATE",
+  "slackDecoder": "SLACK DECODER",
+  "jobPosting": "JOB POSTING",
+  "onboarding": "ONBOARDING"
+}
+  },
+  travel: {
+    label: 'Per My Last Vacation',
+    tagline: 'The trip, unfiltered.',
+    prompts: {
+      postcard: ["\"Having an amazing time, the resort is beautiful!\"", "\"Best trip ever, wish you were here!\"", "\"Living my best life on the beach today.\"", "\"This view though. No words needed.\"", "\"Just another day in paradise!\"", "\"So grateful for this adventure.\"", "\"Can't believe how perfect this trip has been.\"", "\"Soaking up every minute of this getaway.\"", "\"Already planning when we can come back.\"", "\"Pinch me, is this real life?\"", "\"Making memories that will last a lifetime.\"", "\"This is exactly the relaxation I needed.\""],
+      groupText: ["\"Okay so you are NOT going to believe what just happened\"", "\"Update: we are still alive, barely\"", "\"This trip has taken a turn lol\"", "\"So today was an adventure in the worst way\"", "\"Quick story time when I get back, it's a lot\"", "\"Things have escalated since my last text\"", "\"I need to vent about something that just happened\"", "\"Plot twist nobody asked for, here we go\"", "\"I have a story for the group chat hall of fame\"", "\"So remember how I said this trip was going great\"", "\"Okay this is the part of the trip nobody plans for\"", "\"Brief pause from vacation to process what just occurred\""],
+      callHome: ["\"Everything's totally fine here, don't worry!\"", "\"We're having a great time, no issues at all.\"", "\"Yeah the flight was smooth, no problems.\"", "\"The kids are doing great, having so much fun.\"", "\"We're being really careful, don't worry about us.\"", "\"It's all going according to plan.\"", "\"We found a great solution, it all worked out.\"", "\"No, we haven't had any problems with the language barrier.\"", "\"The hotel is lovely, exactly like the pictures.\"", "\"We're staying within budget, no surprises.\"", "\"Everyone's getting along great on this trip.\"", "\"We'll tell you all about it when we're back, it's been wonderful.\""],
+      reviewHeadline: ["\"Not quite what we expected\"", "\"Room for improvement\"", "\"Had some issues during our stay\"", "\"Disappointing experience overall\"", "\"Wouldn't recommend, unfortunately\"", "\"Definitely not five stars\"", "\"Save your money, go elsewhere\"", "\"Photos were misleading\"", "\"Staff seemed overwhelmed\"", "\"Not worth the price\"", "\"We expected more for what we paid\"", "\"An experience we won't forget, for the wrong reasons\""],
+      buddyConfession: ["\"I love them but I cannot do one more day of this\"", "\"Please come get me, I am begging you\"", "\"We have not agreed on a single thing this entire trip\"", "\"I need advice and I need it now\"", "\"This was a mistake and I knew it before we even landed\"", "\"I'm one more disagreement away from booking my own flight home\"", "\"Nobody warned me travel reveals this much about a person\"", "\"I love this place, I do not love who I'm here with\"", "\"We are not okay but we are pretending we are okay\"", "\"I have never wanted alone time this badly in my life\"", "\"This trip has taught me things about myself I did not want to know\"", "\"I am one passive aggressive comment away from a real conversation\""]
+    },
+    responses: {
+      postcard: ["A missing reservation and a very long argument with the front desk", "Food poisoning that started somewhere over the Atlantic", "A rental car that smells like the inside of a different decade", "A sunburn that will be remembered for years", "A \"beachfront view\" that is technically a parking lot", "Three lost bags and one very honest airline representative", "A language barrier that turned ordering breakfast into a saga", "A hotel pool that has been closed since we arrived", "A relative who invited themselves at the last minute", "A flight delay that ate an entire day of the trip", "A \"private tour\" with eleven other strangers", "An itinerary that fell apart by hour two", "A weather forecast that lied directly to our faces", "A budget that did not survive contact with the gift shop", "A travel companion who packed wrong for every single activity", "An \"all-inclusive\" resort with several very pointed exclusions", "A missed connection and a very creative rebooking conversation", "A scenic hike that turned into a genuine survival situation", "A \"quick stop\" that became the entire day", "A souvenir purchase neither of us can fully explain", "A hotel room with a view of an active construction site", "A boat trip that should have checked the weather first", "A local custom we did not research thoroughly enough", "A currency conversion mistake that ruined the whole budget", "A \"10 minute walk\" that was, generously, not that", "A travel insurance claim already in progress", "A group dynamic that has officially shifted", "A bug bite situation that requires medical attention", "A scenic overlook that required signing a waiver", "A \"spontaneous\" decision we are all regretting equally", "A packing list that did not survive actual weather", "A street food choice that has consequences", "A time zone miscalculation that cost us an entire reservation", "A \"we'll figure it out when we get there\" plan, unraveling", "A border crossing that took considerably longer than advertised", "A travel app that confidently sent us the wrong direction", "A hotel upgrade that was, somehow, a downgrade", "A local guide who has clearly given this tour one too many times", "A group photo attempt that ended several friendships, briefly", "A \"we have wifi\" claim that was aspirational at best", "An excursion that was significantly more extreme than advertised", "A taxi negotiation that went on far longer than the actual ride", "A scenic train delay with no end time given", "A travel itinerary built entirely around someone else's vacation", "A swimsuit malfunction at the worst possible moment", "A \"we packed light\" decision we are all now questioning", "A local dish that was more of a dare than a meal", "A hotel fire alarm at three in the morning, twice", "A group decision that nobody actually agreed to", "A trip that has, against all odds, somehow gotten more expensive"],
+      groupText: ["We got separated and nobody had service for two hours", "Someone tried to pet a wild animal, it did not go well", "The car broke down somewhere with zero cell signal", "We accidentally booked the wrong city, same country though", "Someone lost their passport, found it in their own pocket", "The \"short layover\" turned into an overnight situation", "We got into a real argument over a restaurant choice", "Someone got sick from the water, we should have known better", "The activity we booked does not actually exist anymore", "We got scammed in a way that is honestly a little impressive", "Someone left their phone at the last stop, three hours back", "The hotel double booked our room with another family", "We are currently locked out and the front desk is closed", "Someone tried to bring back something that is not allowed", "The boat we were on stalled for forty-five minutes", "We got lost trying to find a place that was supposedly close", "Someone's allergy was not taken seriously enough by the kitchen", "The \"quick hike\" added four unplanned hours to our day", "We are now down one suitcase and several pieces of dignity", "Someone fell asleep and missed the entire tour", "The weather completely ruined the one thing we planned around", "We got into the wrong car thinking it was our ride", "Someone's card got declined at the worst possible moment", "The group chat has officially gone silent, that's never good", "We are now improvising the whole second half of this trip", "Someone insisted on directions instead of using the map app", "The local guide vanished mid-tour with no explanation", "We just found out the \"free breakfast\" had a catch", "Someone packed the wrong adapter for literally everything", "The flight got rebooked to a connection none of us wanted", "We just witnessed an argument that was not ours to witness", "Someone tried to haggle and lost, badly", "The AC has been broken since check-in, nobody told us", "We are currently waiting for a refund that may never come", "Someone confidently led us the wrong way for an hour", "The trip insurance situation has become its own subplot", "We just learned the hard way what \"rustic\" actually means", "Someone's idea of \"early\" and everyone else's do not match", "The group has split into two factions and it is getting tense", "We just found out the tour we booked overlaps with another", "Someone tried a local specialty and instantly regretted it", "The \"scenic shortcut\" was neither scenic nor a shortcut", "We are now negotiating with a stranger for a parking spot", "Someone left a review mid-trip out of pure frustration", "The itinerary got fully rewritten in the last twenty minutes", "We just had the most expensive misunderstanding of the trip", "Someone tried to return something at a store that does not do that", "The whole group agreed on something for once, that is the real news", "We are currently in a standoff with hotel housekeeping", "Someone just admitted they did not actually read the itinerary"],
+      callHome: ["We have not actually agreed on anything since we landed", "The kids have had more screen time than the entire last year combined", "I have cried exactly once and it does not count if nobody saw it", "We are functioning on very little sleep and even less patience", "The budget conversation we are avoiding is going to be a long one", "I have learned more about everyone's worst habits than I wanted to", "We have had the same argument three different times in three different places", "Someone in this group has not showered in a way that's becoming a topic", "I am one missed nap away from a complete system failure", "The \"relaxing trip\" has had more logistics than my actual job", "We have switched plans so many times I've lost track of the original one", "Everyone is being polite in a way that means nobody is actually okay", "I have apologized for things that were not even my fault, twice", "The group has unofficially split into smaller, calmer factions", "We are surviving on snacks and forced optimism at this point", "I have made at least one decision purely to end an argument", "Someone keeps bringing up something from years ago, unprompted", "We have not had a single meal go according to plan", "I am pretending the time difference is the reason I sound exhausted", "The \"easy day\" we planned has somehow become the hardest one", "We have learned things about each other that cannot be unlearned", "I have said \"it's fine\" more times than I have actually meant it", "The trip planning spreadsheet has become a source of real tension", "We are operating in survival mode disguised as vacation mode", "I have had the same conversation about money three different ways", "Someone's idea of \"flexible\" does not match anyone else's definition", "We have not agreed on a single restaurant without some negotiation", "I am holding it together through sheer force of will at this point", "The patience I packed ran out somewhere around day two", "We have a group dynamic now that did not exist before this trip", "I have started agreeing with things just to keep the peace", "Someone keeps comparing this trip to a better one, out loud", "We are technically on the same vacation but having very different ones", "I have learned who actually reads instructions and who does not", "The \"we'll figure it out\" approach has had mixed results, generously", "We have had more logistics conversations than actual fun ones", "I have quietly rebooked something without telling anyone yet", "Someone's stress level has become its own travel companion", "We are one delayed flight away from a real conversation nobody wants", "I have started taking solo walks that are not really about exercise", "The group has agreed to disagree, loudly, multiple times", "We have not had a fully calm day since we got here", "I am rationing my patience like it is the last bag of chips", "Someone keeps bringing snacks into conversations that need none", "We have a running tally now of who has apologized the most", "I have learned exactly how loud this group gets when tired", "The schedule has become more theoretical than actual at this point", "We are technically having fun, it is just taking real effort", "I have started pretending to nap to avoid a conversation", "We will absolutely laugh about this later, just not yet"],
+      reviewHeadline: ["The pool was, generously, a puddle with ambition", "Staff seemed to be improvising the entire operation", "The \"ocean view\" required genuine optical illusion skills", "Breakfast ended at a time that felt deliberately cruel", "The air conditioning was more of a suggestion than a feature", "Our room key worked approximately half the time", "The \"quiet floor\" had a very different definition of quiet", "Housekeeping visited exactly once, on the day we checked out", "The amenities listed online were aspirational at best", "Our reservation existed in their system the way ghosts exist", "The walk to the beach was longer than our actual flight", "The \"complimentary\" breakfast had a surprising number of fees", "Construction noise started at an hour that should be illegal", "The pillows seemed designed by someone who has never slept", "Checkout took longer than the entire stay itself", "The wifi worked exclusively in the lobby, under specific conditions", "Our \"upgraded\" room had a view of someone else's room", "The hot tub temperature ranged from cold to concerning", "The front desk staff changed their story three separate times", "Our \"non-smoking room\" strongly disagreed with that label", "The elevator and I developed a complicated relationship", "The \"five star\" rating appears to be aspirational, not earned", "Room service arrived approximately one season too late", "The \"renovated\" areas were renovated in a previous decade", "Our balcony view was mostly of someone else's balcony", "The mattress had opinions and none of them were comfortable", "The towels were present in theory, absent in practice", "The check-in process required more patience than the flight did", "The \"beachfront\" required a shuttle, a walk, and faith", "Our late checkout request was met with genuine confusion", "The minibar prices suggested the items were imported from elsewhere", "The \"spa\" consisted of one chair and a candle", "Our requested quiet room was directly above the nightclub", "The hotel map and the actual hotel had a loose relationship", "The \"complimentary breakfast\" peaked at toast", "Our key card deactivated itself on a schedule only it understood", "The view we paid extra for required standing on the bed", "Housekeeping left a note that raised more questions than it answered", "The \"boutique\" branding did a lot of heavy lifting", "Our room smelled like a decision someone else made years ago", "The \"24 hour front desk\" had very specific, limited hours", "The shower had two settings, scalding and disappointing", "The \"recently renovated lobby\" did not extend past the lobby", "Our room's lock required a very specific, undocumented technique", "The \"resort fee\" covered amenities we never located", "The TV had channels in three languages, none of which we spoke", "Our requested late checkout turned into an early eviction", "The \"garden view\" was, more accurately, a maintenance view", "The ice machine and I have a complicated, ongoing history", "The overall experience built character, if nothing else"],
+      buddyConfession: ["I have started taking the long way back just to get five minutes alone", "Every decision has become a small war and I am tired of fighting it", "I love them, I do not love how they handle being lost", "We have not had a real conversation in two days, just logistics", "I am one comment about the budget away from saying something I regret", "Their idea of \"spontaneous\" and mine are fundamentally different", "I have started agreeing to things just to avoid the conversation", "We have different definitions of \"relaxing\" and it shows", "I keep finding new things about them that surprise me, not in a good way", "Every meal decision has become a referendum on something bigger", "I am pretending to be more tired than I am just to get quiet time", "We have not agreed on a single activity without some negotiation", "I have learned they navigate stress by getting very, very quiet", "This trip has revealed a communication problem we did not know we had", "I keep waiting for them to apologize for something they do not see", "We are one missed reservation away from a real conversation", "I have started taking photos alone, on purpose, for the silence", "Their patience and mine are running on very different timelines", "I am holding back opinions just to keep this trip from unraveling", "We have had the same disagreement about money in three different cities", "I have learned exactly how they act when things do not go their way", "This trip has made me reconsider some things, generally speaking", "I keep saying \"it's fine\" about things that are not, in fact, fine", "We have different ideas about what \"exploring\" actually means", "I am one \"are you mad at me\" away from an honest answer", "Their version of helpful and my version of helpful do not match", "I have started planning the next part of the day without asking", "We have not had a calm conversation since the airport", "I keep noticing things I will definitely bring up once we are home", "Their stress response has become a third travel companion", "I am rationing my energy carefully around certain conversations", "We have different definitions of \"we're almost there\"", "I have learned a lot about patience, mostly that mine has limits", "This trip has been a real education in how they handle pressure", "I keep biting back comments that would not help right now", "We have not agreed on pacing this entire trip, not once", "Their idea of compromise involves a lot less compromise than mine", "I am one delayed plan away from booking something on my own", "We have different tolerances for chaos and it is becoming obvious", "I keep finding small moments alone and guarding them fiercely", "This trip has answered a question I did not know I was asking", "Their reaction to small problems has become its own travel story", "I have started narrating things in my head just to stay calm", "We have not had an easy decision since we arrived, not a single one", "I am pretending the time difference explains my mood, it does not", "Their idea of flexible and a calendar's idea of flexible disagree", "I keep finding new patience I did not know I had, barely", "This trip has been a crash course in how we actually handle stress", "We have not had a fully relaxed hour together since landing", "I will absolutely need to unpack more than luggage when we are home"]
+    },
+    categoryLabels: {
+  "postcard": "POSTCARD",
+  "groupText": "GROUP TEXT",
+  "callHome": "CALL HOME",
+  "reviewHeadline": "REVIEW",
+  "buddyConfession": "CONFESSION"
+}
+  }
+};
+const HAND_SIZE = 4;
+
+/* ============================================================
+   LOCAL STATE
+   ============================================================ */
+let myPlayerId = localStorage.getItem('wadr-player-id') || null;
+let myName = localStorage.getItem('wadr-player-name') || '';
+let myRoomCode = '';
+let roomRef = null;
+let currentRoomSnapshot = null;
+let judgeOrderCache = null; // {round, order}
+
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function ensurePlayerId(){
+  if(!myPlayerId){
+    myPlayerId = uid();
+    localStorage.setItem('wadr-player-id', myPlayerId);
+  }
+  return myPlayerId;
+}
+function genRoomCode(){
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let c = '';
+  for(let i=0;i<4;i++) c += letters[Math.floor(Math.random()*letters.length)];
+  return c;
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function cardText(id, gameType){
+  // id format: "<category>-<p|r>-<index>", category may itself contain no dashes (camelCase keys)
+  const content = GAME_CONTENT[gameType];
+  const parts = id.split('-');
+  const idx = parseInt(parts[parts.length-1],10);
+  const kind = parts[parts.length-2];
+  const category = parts.slice(0,parts.length-2).join('-');
+  return kind === 'p' ? content.prompts[category][idx] : content.responses[category][idx];
+}
+function categoryKeysFor(gameType){
+  return Object.keys(GAME_CONTENT[gameType].prompts);
+}
+function pickRandomCategory(gameType){
+  const keys = categoryKeysFor(gameType);
+  return keys[Math.floor(Math.random()*keys.length)];
+}
+function newDeckState(gameType){
+  const content = GAME_CONTENT[gameType];
+  const deck = { byCategory: {} };
+  categoryKeysFor(gameType).forEach(cat => {
+    deck.byCategory[cat] = {
+      promptDeck: shuffle(content.prompts[cat].map((t,i)=>cat+'-p-'+i)),
+      promptIdx: 0,
+      respDeck: shuffle(content.responses[cat].map((t,i)=>cat+'-r-'+i))
+    };
+  });
+  return deck;
+}
+function drawPrompt(room, category){
+  const content = GAME_CONTENT[room.gameType];
+  const ds = room.deck.byCategory[category];
+  if(ds.promptIdx >= ds.promptDeck.length){
+    ds.promptDeck = shuffle(content.prompts[category].map((t,i)=>category+'-p-'+i));
+    ds.promptIdx = 0;
+  }
+  const id = ds.promptDeck[ds.promptIdx];
+  ds.promptIdx++;
+  return id;
+}
+function dealHand(room, category){
+  const content = GAME_CONTENT[room.gameType];
+  const ds = room.deck.byCategory[category];
+  let hand = ds.respDeck.splice(0, HAND_SIZE);
+  if(hand.length < HAND_SIZE){
+    const fresh = shuffle(content.responses[category].map((t,i)=>category+'-r-'+i)).filter(id => !hand.includes(id));
+    ds.respDeck = fresh.slice(HAND_SIZE - hand.length);
+    hand = hand.concat(fresh.slice(0, HAND_SIZE - hand.length));
+  }
+  return hand;
+}
+function startRound(room){
+  const judgeIdx = room.roundNum % room.players.length;
+  room.judgeId = room.players[judgeIdx].id;
+  const category = pickRandomCategory(room.gameType);
+  room.roundCategory = category;
+  room.promptCardId = drawPrompt(room, category);
+  room.submissions = {};
+  room.hands = room.hands || {};
+  room.phase = 'submitting';
+  room.winnerId = null;
+  room.gameOver = false;
+  if(room.mode === 'pick'){
+    room.players.forEach(p => {
+      if(p.id !== room.judgeId) room.hands[p.id] = dealHand(room, category);
+    });
+  }
+}
+
+/* ============================================================
+   SCREEN HELPERS
+   ============================================================ */
+function showScreen(name){
+  ['picker','home','lobby','game','notfound'].forEach(s => {
+    document.getElementById('screen-'+s).classList.toggle('hidden', s !== name);
+  });
+}
+
+/* ============================================================
+   GAME PICKER SCREEN
+   ============================================================ */
+let chosenGameType = null;
+
+function selectGame(gameType){
+  chosenGameType = gameType;
+  document.getElementById('main-title').textContent = GAME_CONTENT[gameType].label.toUpperCase();
+  showScreen('home');
+}
+
+document.getElementById('pick-hr').addEventListener('click', () => selectGame('hr'));
+document.getElementById('pick-travel').addEventListener('click', () => selectGame('travel'));
+document.getElementById('back-to-picker').addEventListener('click', () => {
+  chosenGameType = null;
+  document.getElementById('main-title').textContent = 'PICK YOUR GAME';
+  showScreen('picker');
+});
+
+/* ============================================================
+   HOME SCREEN
+   ============================================================ */
+let chosenMode = 'pick';
+let chosenPointsToWin = 3;
+
+document.getElementById('name-input').value = myName;
+
+document.getElementById('points-to-win').addEventListener('input', e => {
+  chosenPointsToWin = parseInt(e.target.value,10);
+  document.getElementById('points-label').textContent = chosenPointsToWin + ' points';
+});
+
+document.getElementById('mode-pick-btn').addEventListener('click', function(){
+  chosenMode = 'pick';
+  this.classList.add('primary');
+  document.getElementById('mode-write-btn').classList.remove('primary');
+});
+document.getElementById('mode-write-btn').addEventListener('click', function(){
+  chosenMode = 'write';
+  this.classList.add('primary');
+  document.getElementById('mode-pick-btn').classList.remove('primary');
+});
+
+document.getElementById('create-room').addEventListener('click', async () => {
+  const name = document.getElementById('name-input').value.trim();
+  const errEl = document.getElementById('home-error');
+  errEl.textContent = '';
+  if(!name){ errEl.textContent = 'Enter your name first.'; return; }
+  myName = name;
+  localStorage.setItem('wadr-player-name', myName);
+  ensurePlayerId();
+
+  const code = genRoomCode();
+  const room = {
+    code, gameType: chosenGameType, pointsToWin: chosenPointsToWin, mode: chosenMode, phase: 'lobby',
+    players: [{ id: myPlayerId, name: myName, score: 0 }],
+    roundNum: 0,
+    deck: newDeckState(chosenGameType),
+    hands: {}, submissions: {}, judgeId: null, promptCardId: null, roundCategory: null,
+    winnerId: null, gameOver: false,
+    updatedAt: Date.now()
+  };
+  await db.ref('rooms/' + chosenGameType + '/' + code).set(room);
+  joinRoomLive(chosenGameType, code);
+});
+
+document.getElementById('join-room').addEventListener('click', async () => {
+  const name = document.getElementById('name-input').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  const errEl = document.getElementById('home-error');
+  errEl.textContent = '';
+  if(!name){ errEl.textContent = 'Enter your name first.'; return; }
+  if(!code){ errEl.textContent = 'Enter a room code.'; return; }
+  myName = name;
+  localStorage.setItem('wadr-player-name', myName);
+  ensurePlayerId();
+
+  const snap = await db.ref('rooms/' + chosenGameType + '/' + code).once('value');
+  const room = snap.val();
+  if(!room){ errEl.textContent = 'No room found with that code for this game.'; return; }
+
+  const existing = (room.players || []).find(p => p.name.toLowerCase() === name.toLowerCase());
+  if(!existing){
+    const players = room.players || [];
+    players.push({ id: myPlayerId, name: myName, score: 0 });
+    await db.ref('rooms/' + chosenGameType + '/' + code + '/players').set(players);
+  } else {
+    myPlayerId = existing.id;
+    localStorage.setItem('wadr-player-id', myPlayerId);
+  }
+  joinRoomLive(chosenGameType, code);
+});
+
+document.getElementById('back-home-btn').addEventListener('click', () => {
+  detachRoom();
+  showScreen('home');
+});
+
+/* ============================================================
+   LIVE ROOM SYNC
+   ============================================================ */
+function detachRoom(){
+  if(roomRef) roomRef.off();
+  roomRef = null;
+  currentRoomSnapshot = null;
+}
+
+function joinRoomLive(gameType, code){
+  myRoomCode = code;
+  detachRoom();
+  roomRef = db.ref('rooms/' + gameType + '/' + code);
+  roomRef.on('value', snap => {
+    const room = snap.val();
+    if(!room){
+      showScreen('notfound');
+      return;
+    }
+    currentRoomSnapshot = room;
+    renderRoom(room);
+  });
+}
+
+function renderRoom(room){
+  if(room.phase === 'lobby'){
+    showScreen('lobby');
+    renderLobby(room);
+  } else {
+    showScreen('game');
+    renderGame(room);
+  }
+}
+
+/* ============================================================
+   LOBBY
+   ============================================================ */
+function renderLobby(room){
+  document.getElementById('lobby-code').textContent = room.code;
+  const playersEl = document.getElementById('lobby-players');
+  playersEl.innerHTML = room.players.map(p => `
+    <div class="player-row">
+      <div class="avatar">${escapeHtml(p.name.slice(0,2).toUpperCase())}</div>
+      <span>${escapeHtml(p.name)}${p.id === myPlayerId ? ' (you)' : ''}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('lobby-points').textContent = 'First to ' + room.pointsToWin + ' points';
+  document.getElementById('lobby-mode').textContent = 'Mode: ' + (room.mode === 'pick' ? 'Pick-a-card' : 'Write-your-own');
+
+  const isHost = room.players[0] && room.players[0].id === myPlayerId;
+  const startBtn = document.getElementById('start-game');
+  const waitEl = document.getElementById('lobby-wait');
+  const needEl = document.getElementById('lobby-need');
+
+  if(isHost){
+    startBtn.classList.remove('hidden');
+    waitEl.classList.add('hidden');
+    const enough = room.players.length >= 3;
+    startBtn.disabled = !enough;
+    needEl.classList.toggle('hidden', enough);
+  } else {
+    startBtn.classList.add('hidden');
+    waitEl.classList.remove('hidden');
+    needEl.classList.add('hidden');
+  }
+}
+
+document.getElementById('start-game').onclick = async () => {
+  const snap = await roomRef.once('value');
+  const room = snap.val();
+  if(!room || room.players.length < 3) return;
+  startRound(room);
+  await roomRef.set(room);
+};
+
+document.getElementById('leave-lobby').addEventListener('click', () => {
+  detachRoom();
+  showScreen('home');
+});
+document.getElementById('leave-game').addEventListener('click', () => {
+  detachRoom();
+  showScreen('home');
+});
+
+/* ============================================================
+   GAME (submitting / judging / reveal)
+   ============================================================ */
+function renderGame(room){
+  const judge = room.players.find(p => p.id === room.judgeId);
+  const isJudge = room.judgeId === myPlayerId;
+  const promptText = cardText(room.promptCardId, room.gameType);
+
+  document.getElementById('game-round-label').textContent =
+    'Round ' + (room.roundNum + 1) + ' \u00b7 Judge: ' + (judge ? judge.name : '?');
+  document.getElementById('game-prompt-text').textContent = promptText;
+  document.getElementById('game-category-stamp').textContent = (GAME_CONTENT[room.gameType].categoryLabels[room.roundCategory]) || '';
+
+  const bodyEl = document.getElementById('game-body');
+  bodyEl.innerHTML = '';
+
+  if(room.phase === 'submitting'){
+    renderSubmitting(room, bodyEl, isJudge, judge);
+  } else if(room.phase === 'judging'){
+    renderJudging(room, bodyEl, isJudge, judge);
+  } else if(room.phase === 'reveal'){
+    renderReveal(room, bodyEl);
+  }
+
+  const scoreboardEl = document.getElementById('game-scoreboard');
+  scoreboardEl.innerHTML = room.players.slice().sort((a,b)=>b.score-a.score).map(p => `
+    <div class="score-row">
+      <span>${escapeHtml(p.name)}${p.id===room.judgeId ? ' \u2696\ufe0f' : ''}</span>
+      <span style="font-weight:700;">${p.score}</span>
+    </div>
+  `).join('');
+}
+
+function renderSubmitting(room, bodyEl, isJudge, judge){
+  if(isJudge){
+    const submitCount = Object.keys(room.submissions || {}).length;
+    const needed = room.players.length - 1;
+    bodyEl.innerHTML = `<p class="center small">You are judging this round.<br/>Waiting on responses&hellip; (${submitCount} / ${needed})</p>`;
+    return;
+  }
+  const already = room.submissions && room.submissions[myPlayerId];
+  if(already){
+    bodyEl.innerHTML = `<p class="center small">Response submitted. Waiting on everyone else&hellip;</p>`;
+    return;
+  }
+  if(room.mode === 'pick'){
+    const hand = (room.hands && room.hands[myPlayerId]) || [];
+    bodyEl.innerHTML = `<p class="small center mb12">Pick your response</p>` +
+      hand.map(cid => `<button class="hand-btn" data-cid="${cid}">${escapeHtml(cardText(cid, room.gameType))}</button>`).join('');
+    bodyEl.querySelectorAll('.hand-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cid = btn.getAttribute('data-cid');
+        await submitResponse(cardText(cid, room.gameType));
+      });
+    });
+  } else {
+    bodyEl.innerHTML = `
+      <p class="small center mb12">Write your own response</p>
+      <textarea id="write-input" rows="3" maxlength="160" placeholder="Type your response..." class="w100 mb8"></textarea>
+      <button id="submit-write" class="w100 primary">Submit response</button>
+    `;
+    document.getElementById('submit-write').addEventListener('click', async () => {
+      const text = document.getElementById('write-input').value.trim();
+      if(!text) return;
+      await submitResponse(text);
+    });
+  }
+}
+
+async function submitResponse(text){
+  const snap = await roomRef.once('value');
+  const room = snap.val();
+  if(!room || room.phase !== 'submitting') return;
+  if(room.submissions && room.submissions[myPlayerId]) return;
+  room.submissions = room.submissions || {};
+  room.submissions[myPlayerId] = { playerId: myPlayerId, text };
+  const nonJudges = room.players.filter(p => p.id !== room.judgeId);
+  const allIn = nonJudges.every(p => room.submissions[p.id]);
+  if(allIn) room.phase = 'judging';
+  await roomRef.set(room);
+}
+
+function renderJudging(room, bodyEl, isJudge, judge){
+  const subs = room.players.filter(p => p.id !== room.judgeId)
+    .map(p => room.submissions[p.id]).filter(Boolean);
+
+  let order;
+  if(judgeOrderCache && judgeOrderCache.round === room.roundNum && judgeOrderCache.code === room.code){
+    order = judgeOrderCache.order;
+  } else {
+    order = shuffle(subs);
+    judgeOrderCache = { round: room.roundNum, code: room.code, order };
+  }
+
+  if(isJudge){
+    bodyEl.innerHTML = `<p class="small center mb12">Pick the best response</p>` +
+      order.map(s => `<button class="judge-btn" data-pid="${s.playerId}">${escapeHtml(s.text)}</button>`).join('');
+    bodyEl.querySelectorAll('.judge-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const pid = btn.getAttribute('data-pid');
+        await pickWinner(pid);
+      });
+    });
+  } else {
+    bodyEl.innerHTML = `<p class="center small mb12">${escapeHtml(judge ? judge.name : 'The judge')} is choosing the winner&hellip;</p>` +
+      `<div style="opacity:0.6;">` +
+      order.map(s => `<div class="hand-btn" style="cursor:default;">${escapeHtml(s.text)}</div>`).join('') +
+      `</div>`;
+  }
+}
+
+async function pickWinner(pid){
+  const snap = await roomRef.once('value');
+  const room = snap.val();
+  if(!room || room.phase !== 'judging') return;
+  room.winnerId = pid;
+  const winner = room.players.find(p => p.id === pid);
+  if(winner) winner.score = (winner.score || 0) + 1;
+  room.phase = 'reveal';
+  if(winner && winner.score >= room.pointsToWin){
+    room.gameOver = true;
+    room.championId = winner.id;
+  }
+  await roomRef.set(room);
+}
+
+function renderReveal(room, bodyEl){
+  const winner = room.players.find(p => p.id === room.winnerId);
+  const winSub = room.submissions[room.winnerId];
+  const isHost = room.players[0] && room.players[0].id === myPlayerId;
+
+  if(room.gameOver){
+    const champ = room.players.find(p => p.id === room.championId);
+    bodyEl.innerHTML = `
+      <div class="center" style="padding: 8px 0 16px;">
+        <div class="memo-label mb8">Round winner</div>
+        <div style="font-size:16px; font-weight:700; margin-bottom:10px;">${escapeHtml(winner ? winner.name : '?')}</div>
+        <div class="mono" style="font-size:14px; padding:12px 16px; background:var(--bg-secondary); border-radius:8px; display:inline-block; max-width:90%; margin-bottom:20px;">${escapeHtml(winSub ? winSub.text : '')}</div>
+        <hr/>
+        <div class="memo-label mb8 mt12">Champion</div>
+        <div style="font-size:22px; font-weight:700; margin-bottom:4px;">${escapeHtml(champ ? champ.name : '?')}</div>
+        <div class="small">reached ${room.pointsToWin} points first</div>
+      </div>
+      ${isHost
+        ? `<button id="play-again" class="w100 primary">Play again</button>`
+        : `<p class="center small">Waiting for host to start a new game&hellip;</p>`}
+    `;
+    if(isHost){
+      document.getElementById('play-again').addEventListener('click', async () => {
+        const snap = await roomRef.once('value');
+        const fresh = snap.val();
+        fresh.players.forEach(p => p.score = 0);
+        fresh.roundNum = 0;
+        fresh.gameOver = false;
+        fresh.championId = null;
+        fresh.deck = newDeckState(fresh.gameType);
+        fresh.phase = 'lobby';
+        await roomRef.set(fresh);
+      });
+    }
+    return;
+  }
+
+  const isJudge = room.judgeId === myPlayerId;
+
+  bodyEl.innerHTML = `
+    <div class="center" style="padding: 8px 0 16px;">
+      <div class="memo-label mb8">Winner</div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:10px;">${escapeHtml(winner ? winner.name : '?')}</div>
+      <div class="mono" style="font-size:14px; padding:12px 16px; background:var(--bg-secondary); border-radius:8px; display:inline-block; max-width:90%;">${escapeHtml(winSub ? winSub.text : '')}</div>
+    </div>
+    ${isJudge
+      ? `<button id="next-round" class="w100 primary">Next round</button>`
+      : `<p class="center small">Waiting for the judge to start next round&hellip;</p>`}
+  `;
+  if(isJudge){
+    document.getElementById('next-round').addEventListener('click', async () => {
+      const snap = await roomRef.once('value');
+      const fresh = snap.val();
+      fresh.roundNum += 1;
+      startRound(fresh);
+      await roomRef.set(fresh);
+    });
+  }
+}
+</script>
+</body>
+</html>
